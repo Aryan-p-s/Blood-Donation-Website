@@ -1,0 +1,33 @@
+{% extends 'website/base.html' %}
+{% block title %}Home - BloodBank{% endblock %}
+{% block content %}
+<div class="p-4 p-md-5 mb-4 bg-light rounded-3 border">
+  <div class="container-fluid py-3">
+    <h1 class="display-6">Welcome to Blood Donation Website❤️</h1>
+    <p class="col-md-8 fs-5">Django + DRF backend with a Bootstrap frontend served by Django.</p>
+
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title">API Base</h5>
+        <p class="card-text"><code>/api/</code> (see donors & requests)</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title">Quick Links</h5>
+        <ul class="mb-0">
+          <li>Donors: <code>/api/requests/</code></li>
+          <li>Requests: <code>/api/requests/</code></li>
+          <li>Match donors: <code>POST /api/requests/requests/</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'website/base.html' %}
+{% block title %}Find Donors - BloodBank{% endblock %}
+{% block content %}
+<h2 class="mb-3">Find Matching Donors</h2>
+<form id="findForm" class="card card-body p-4 col-lg-8">
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">Blood Group</label>
+      <select name="blood_group" class="form-select" required>
+        <option value="">--Select--</option>
+        <option>A+</option><option>A-</option>
+        <option>B+</option><option>B-</option>
+        <option>AB+</option><option>AB-</option>
+        <option>O+</option><option>O-</option>
+      </select>
+    </div>
+    <div class="col-md-6"><label class="form-label">City</label><input name="city" class="form-control" required></div>
+  </div>
+  <div class="mt-3">
+    <button class="btn btn-danger">Search</button>
+  </div>
+</form>
+
+<h3 class="mt-4">Results</h3>
+<table class="table table-striped" id="resultsTable">
+  <thead><tr><th>Name</th><th>Blood</th><th>City</th><th>Phone</th></tr></thead>
+  <tbody></tbody>
+</table>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const API = '/api';
+function formToJSON(form) { return Object.fromEntries(new FormData(form).entries()); }
+async function postJSON(url, data) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.CSRF_TOKEN }, body: JSON.stringify(data) });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+(function init(){
+  const form = document.getElementById('findForm');
+  const tbody = document.querySelector('#resultsTable tbody');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const payload = formToJSON(form);
+      const results = await postJSON(`${API}/requests/requests/`, payload);
+      tbody.innerHTML = results.map(d => `<tr><td>${d.name}</td><td>${d.blood_group}</td><td>${d.city}</td><td>${d.phone}</td></tr>`).join('');
+    } catch (err) { alert('Failed: ' + err.message); }
+  });
+})();
+</script>
+{% endblock %}

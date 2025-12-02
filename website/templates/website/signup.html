@@ -1,0 +1,10 @@
+{% extends 'website/base.html' %}
+{% block title %}Sign up - BloodBank{% endblock %}
+{% block content %}
+<h2 class="mb-3">Create your account</h2>
+<form method="post" class="card card-body col-md-6 p-4">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-danger">Sign up</button>
+</form>
+{% endblock %}

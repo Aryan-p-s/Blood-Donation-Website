@@ -1,0 +1,113 @@
+{% extends 'website/base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="text-center mb-4">Admin Dashboard</h2>
+  <div class="card p-4 mb-4 shadow-sm">
+    <h4 class="mb-3">All Registered Donors</h4>
+    <table class="table table-bordered table-striped">
+      <thead><tr><th>Username</th><th>Blood Group</th><th>City</th><th>Phone</th></tr></thead>
+      <tbody id="admin-donor-list"></tbody>
+    </table>
+  </div>
+  <div class="card p-4 shadow-sm">
+    <h4 class="mb-3">All Blood Requests</h4>
+    <table class="table table-bordered table-striped">
+      <thead><tr><th>Requester</th><th>Donor</th><th>Status</th><th>Requested On</th></tr></thead>
+      <tbody id="admin-request-list"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+async function loadAdminDashboard(){
+  const donorRes = await authFetch('/api/requests/'); const donors = await donorRes.json();
+  const donorTable = document.getElementById('admin-donor-list'); donorTable.innerHTML='';
+  donors.forEach(d => { donorTable.innerHTML += `<tr><td>${d.user?.username || '-'}</td><td>${d.blood_group || '-'}</td><td>${d.city || '-'}</td><td>${d.phone || '-'}</td></tr>`; });
+  const reqRes = await authFetch('/api/requests/'); const requests = await reqRes.json();
+  const reqTable = document.getElementById('admin-request-list'); reqTable.innerHTML='';
+  requests.forEach(r => { reqTable.innerHTML += `<tr><td>${r.requester || r.user || '-'}</td><td>${r.donor || '-'}</td><td>${r.status || '-'}</td><td>${new Date(r.created_at).toLocaleString()}</td></tr>`; });
+}
+loadAdminDashboard();
+</script>
+{% endblock %}
+
+
+
+<div class="card shadow-sm mt-5 p-4">
+  <h4 class="text-danger mb-3 text-center">🩸 Confirmed Donations Analytics</h4>
+
+  <canvas id="donationChart" height="120"></canvas>
+
+  <hr class="my-4">
+
+  <h5 class="mb-3 text-center">Confirmed Donations List</h5>
+  <table class="table table-striped table-bordered">
+    <thead>
+      <tr>
+        <th>Patient Name</th>
+        <th>Blood Group</th>
+        <th>City</th>
+        <th>Hospital</th>
+        <th>Donor</th>
+        <th>Contact</th>
+        <th>Requested On</th>
+      </tr>
+    </thead>
+    <tbody id="donation-table-body"></tbody>
+  </table>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+async function loadDonationAnalytics() {
+  const res = await fetch("/api/requests/?donation_confirmed=1");
+  const data = await res.json();
+
+  const tbody = document.getElementById("donation-table-body");
+  tbody.innerHTML = "";
+  data.forEach(r => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${r.patient_name}</td>
+        <td>${r.blood_group}</td>
+        <td>${r.city}</td>
+        <td>${r.hospital}</td>
+        <td>${r.donor_name || '-'}</td>
+        <td>${r.contact_phone}</td>
+        <td>${new Date(r.created_at).toLocaleString()}</td>
+      </tr>`;
+  });
+
+  const counts = {};
+  data.forEach(r => {
+    counts[r.blood_group] = (counts[r.blood_group] || 0) + 1;
+  });
+
+  const labels = Object.keys(counts);
+  const values = Object.values(counts);
+
+  const ctx = document.getElementById("donationChart").getContext("2d");
+  new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: labels,
+      datasets: [{
+        label: "Confirmed Donations",
+        data: values,
+        backgroundColor: "rgba(220,53,69,0.6)",
+        borderColor: "rgba(220,53,69,1)",
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'Donations' } },
+        x: { title: { display: true, text: 'Blood Group' } }
+      }
+    }
+  });
+}
+
+document.addEventListener("DOMContentLoaded", loadDonationAnalytics);
+</script>

@@ -1,0 +1,30 @@
+{% extends 'website/base.html' %}
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="container mt-5 col-lg-6">
+
+    <h2 class="text-center mb-4">Edit Profile Details</h2>
+
+    <form method="post" class="card shadow p-4">
+        {% csrf_token %}
+
+        <label class="form-label">Blood Group</label>
+        <select name="blood_group" class="form-select mb-3" required>
+            <option value="">--Select--</option>
+            {% for bg in blood_groups %}
+            <option value="{{ bg }}" {% if donor.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+            {% endfor %}
+        </select>
+
+        <label class="form-label">Contact No</label>
+        <input type="text" name="phone" value="{{ donor.phone }}" class="form-control mb-3" required>
+
+        <label class="form-label">City</label>
+        <input type="text" name="city" value="{{ donor.city }}" class="form-control mb-3" required>
+
+        <button class="btn btn-danger mt-2">Save Changes</button>
+    </form>
+
+</div>
+{% endblock %}

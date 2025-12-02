@@ -1,0 +1,52 @@
+{% extends 'website/base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="text-center mb-4">Blood Request</h2>
+  <div class="card p-4 mb-4">
+    <h4>Your Details</h4>
+    <p><strong>Name:</strong> <span id="user-name"></span></p>
+    <p><strong>Blood Group:</strong> <span id="user-blood"></span></p>
+    <p><strong>City:</strong> <span id="user-city"></span></p>
+    <button class="btn btn-danger" onclick="openRequestForm()">Request Blood</button>
+  </div>
+  <h4>Your Blood Requests</h4>
+  <table class="table table-bordered mt-3">
+    <thead><tr><th>Donor</th><th>Status</th><th>Requested On</th></tr></thead>
+    <tbody id="request-list"></tbody>
+  </table>
+</div>
+<div id="requestModal" class="modal" tabindex="-1" role="dialog" style="display:none;">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content p-4">
+      <h4>Request Blood</h4>
+      <label>Enter Donor Username</label>
+      <input type="text" id="donor-username" class="form-control">
+      <button class="btn btn-success mt-3" onclick="sendRequest()">Send</button>
+      <button class="btn btn-secondary mt-3" onclick="closeRequestForm()">Cancel</button>
+    </div>
+  </div>
+</div>
+<script>
+function openRequestForm(){ document.getElementById('requestModal').style.display='block'; }
+function closeRequestForm(){ document.getElementById('requestModal').style.display='none'; }
+async function sendRequest(){
+  const uname = document.getElementById('donor-username').value.trim();
+  if(!uname) return alert('Enter donor username');
+  const res = await authFetch('/api/requests/'); const donors = await res.json();
+  const target = donors.find(d => (d.user?.username||'').toLowerCase() === uname.toLowerCase());
+  if(!target) return alert('No donor found');
+  const req = await authFetch('/api/requests/', { method:'POST', body: JSON.stringify({ donor_id: target.id }) });
+  alert(req.ok ? 'Request sent!' : 'Failed'); if(req.ok){ closeRequestForm(); loadMyRequests(); }
+}
+async function loadMyRequests(){
+  const r = await authFetch('/api/requests/'); const data = await r.json();
+  const tbody = document.getElementById('request-list'); tbody.innerHTML='';
+  data.forEach(x=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${x.donor || '-'}</td><td>${x.status || '-'}</td><td>${new Date(x.created_at).toLocaleString()}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+loadMyRequests();
+</script>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'website/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 18px;
+    padding: 30px;
+}
+.dashboard-box {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: 600;
+    color: #d62828;
+    border: 1px solid #ffd5d5;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.dashboard-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+}
+.dashboard-box i {
+    font-size: 24px;
+    margin-bottom: 10px;
+    display: block;
+}
+</style>
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4" style="color:#d62828;">Dashboard</h2>
+
+    <div class="dashboard-grid">
+
+        <a href="{% url 'profile' %}" class="dashboard-box">
+            <i class="fa fa-user"></i>
+            My Profile
+        </a>
+
+        <a href="{% url 'accepted_requests' %}" class="dashboard-box">
+            <i class="fa fa-user"></i>
+            Accepted Requests
+        </a>
+
+        <a href="{% url 'donor_dashboard' %}" class="dashboard-box">
+            <i class="fa fa-heartbeat"></i>
+            Donor
+        </a>
+
+        <a href="{% url 'blood_request_dashboard' %}" class="dashboard-box">
+            <i class="fa fa-tint"></i>
+            Blood Requests for donor
+        </a>
+
+        <a href="{% url 'search_blood' %}" class="dashboard-box">
+            <i class="fa fa-search"></i>
+            Search Donors
+        </a>
+
+        <a href="{% url 'about' %}" class="dashboard-box">
+            <i class="fa fa-user"></i>
+            About
+        </a>
+
+        <a href="{% url 'request_create' %}" class="dashboard-box">
+            <i class="fa fa-user"></i>
+            Blood requests
+        </a>
+
+         <a href="{% url 'requester_dashboard' %}" class="dashboard-box">
+            <i class="fa fa-user"></i>
+            Request history
+        </a>
+
+
+
+        <a href="{% url 'hospital' %}" class="dashboard-box">
+            <i class="fa fa-user"></i>
+            Hospital
+        </a>
+
+        <a href="{% url 'request_list' %}" class="dashboard-box">
+            <i class="fa fa-search"></i>
+            Blood Request List
+        </a>
+
+        <a href="{% url 'contact_us' %}" class="dashboard-box">
+            <i class="fa fa-envelope"></i>
+            Contact Support
+        </a>
+
+        <form action="{% url 'logout' %}" method="post">
+            {% csrf_token %}
+            <button class="dashboard-box" style="border:none; background:white;">
+                <i class="fa fa-sign-out"></i> Logout
+            </button>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

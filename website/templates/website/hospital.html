@@ -1,0 +1,71 @@
+{% extends 'website/base.html' %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Search Hospital in All India</h2>
+
+
+    <input id="searchBox" class="form-control mb-3" type="text"
+           placeholder="Search hospital name (Example: AIIMS Delhi, Apollo Chennai...)">
+
+    <div id="map" style="height: 500px; width: 100%;"></div>
+
+</div>
+
+<script>
+function initMap() {
+    const indiaCenter = { lat: 22.9734, lng: 78.6569 }; // Center of India
+
+    const map = new google.maps.Map(document.getElementById("map"), {
+        center: indiaCenter,
+        zoom: 5
+    });
+
+    const input = document.getElementById("searchBox");
+    const searchBox = new google.maps.places.SearchBox(input);
+
+
+    searchBox.setBounds({
+        north: 35.513327,
+        south: 6.462699,
+        east: 97.395358,
+        west: 68.109703
+    });
+
+    let markers = [];
+
+    searchBox.addListener("places_changed", () => {
+        const places = searchBox.getPlaces();
+        if (!places || places.length === 0) return;
+
+        markers.forEach(marker => marker.setMap(null));
+        markers = [];
+
+        const bounds = new google.maps.LatLngBounds();
+
+        places.forEach(place => {
+            if (!place.geometry || !place.geometry.location) return;
+
+            const marker = new google.maps.Marker({
+                map,
+                title: place.name,
+                position: place.geometry.location
+            });
+
+            markers.push(marker);
+
+            bounds.extend(place.geometry.location);
+        });
+
+        map.fitBounds(bounds);
+    });
+}
+</script>
+
+
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDVICiAbtMvCXKHqh7rxROizcPRRgg0An8&libraries=places&callback=initMap"
+    async defer>
+</script>
+
+{% endblock %}

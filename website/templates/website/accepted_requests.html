@@ -1,0 +1,26 @@
+{% extends 'website/base.html' %}
+{% block title %}Accepted Requests{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-4 text-center text-success">✔ Accepted Blood Requests</h2>
+  {% if requests %}
+    <div class="row g-4">
+      {% for req in requests %}
+      <div class="col-md-4">
+        <div class="card border-success shadow" id="card-{{ req.id }}">
+          <div class="card-body">
+            <h5 class="card-title text-success">{{ req.patient_name }}</h5>
+            <p><strong>Blood Group:</strong> {{ req.blood_group }}</p>
+            <p><strong>Contact:</strong> {{ req.contact_phone }}</p>
+            <p><strong>Hospital:</strong> {{ req.hospital }} ({{ req.city }})</p>
+            <p><strong>Status:</strong> <span class="badge bg-success">Accepted</span></p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <h5 class="text-center text-muted mt-5">No accepted requests yet.</h5>
+  {% endif %}
+</div>
+{% endblock %}

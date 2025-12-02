@@ -1,0 +1,42 @@
+{% extends 'website/base.html' %}
+{% block content %}
+<h2>Requester Dashboard</h2>
+
+<a href="{% url 'request_create' %}" class="btn btn-primary mb-3">Create Request</a>
+
+{% for r in mine %}
+<div class="card p-4 mb-4 shadow-sm">
+
+    <h5>{{ r.patient_name }} - {{ r.blood_group }}</h5>
+
+    <p><strong>Status:</strong>
+      {% if r.status == "Accepted" %}
+        <span class="badge bg-success">Accepted</span>
+      {% else %}
+        <span class="badge bg-warning text-dark">Pending</span>
+      {% endif %}
+    </p>
+
+    {% if r.accepted_by %}
+      <h6 class="mt-3 mb-1">Accepted By</h6>
+
+      <p><strong>Name:</strong> {{ r.accepted_by.username }}</p>
+
+      {% if r.accepted_by.donor_profile %}
+          <p><strong>Blood Group:</strong> {{ r.accepted_by.donor_profile.blood_group }}</p>
+          <p><strong>Contact No:</strong> {{ r.accepted_by.donor_profile.phone }}</p>
+          <p><strong>City:</strong> {{ r.accepted_by.donor_profile.city }}</p>
+      {% endif %}
+
+    {% else %}
+      <p><strong>Accepted By:</strong> Not accepted yet</p>
+    {% endif %}
+
+    <p class="mt-3"><strong>Requested On:</strong> {{ r.created_at }}</p>
+
+</div>
+{% empty %}
+  <p>No requests created yet.</p>
+{% endfor %}
+
+{% endblock %}

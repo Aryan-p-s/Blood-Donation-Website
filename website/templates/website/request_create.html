@@ -1,0 +1,49 @@
+{% extends 'website/base.html' %}
+{% block title %}Request Blood - BloodBank{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-3">Create a Blood Request</h2>
+
+  <form method="post" class="card card-body p-4 col-lg-8">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Patient Name</label>
+        <input name="patient_name" class="form-control" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Hospital</label>
+        <input name="hospital" class="form-control" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">City</label>
+        <input name="city" class="form-control" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Blood Group</label>
+        <select name="blood_group" class="form-select" required>
+          <option value="">--Select--</option>
+          <option>A+</option><option>A-</option>
+          <option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option>
+          <option>O+</option><option>O-</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Units Needed</label>
+        <input type="number" min="1" name="units_needed" class="form-control" value="1" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Contact Phone</label>
+        <input name="contact_phone" class="form-control" required>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Additional Details (optional)</label>
+        <textarea name="message" class="form-control" rows="3"></textarea>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-danger mt-3">Submit Request</button>
+  </form>
+</div>
+{% endblock %}

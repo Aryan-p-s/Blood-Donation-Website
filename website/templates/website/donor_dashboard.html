@@ -1,0 +1,33 @@
+
+{% extends 'website/base.html' %}
+{% block content %}
+<h2>Donor Dashboard</h2>
+
+<h3>Pending Requests</h3>
+{% for r in pending %}
+  <div id="card-{{r.id}}">
+    <p>{{r.patient_name}} - {{r.blood_group}}</p>
+    <button data-id="{{r.id}}" class="donate">Donate Now</button>
+  </div>
+{% empty %}
+  <p>No pending requests.</p>
+{% endfor %}
+
+<h3>Your Donations</h3>
+{% for d in donations %}
+  <p>{{d.request.patient_name}} - {{d.request.blood_group}} - {{d.donated_at}}</p>
+{% empty %}
+  <p>No donations yet.</p>
+{% endfor %}
+
+<script>
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('donate')){
+     const id=e.target.dataset.id;
+     fetch('/donate/'+id+'/',{method:'POST'}).then(r=>r.json()).then(d=>{
+       if(d.status=='ok'){ document.getElementById('card-'+id).remove(); }
+     })
+  }
+})
+</script>
+{% endblock %}

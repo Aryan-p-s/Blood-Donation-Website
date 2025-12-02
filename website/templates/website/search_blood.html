@@ -1,0 +1,30 @@
+{% extends 'website/base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="text-center mb-4">Search Blood Donors</h2>
+  <div class="card p-4">
+    <label>Enter Blood Group</label>
+    <input type="text" id="blood-group" class="form-control" placeholder="A+, B-, O+, AB+">
+    <button class="btn btn-danger mt-3" onclick="searchDonors()">Search</button>
+  </div>
+  <hr>
+  <h4>Available Donors</h4>
+  <table class="table table-striped mt-3">
+    <thead><tr><th>Name</th><th>Blood Group</th><th>City</th><th>Contact</th></tr></thead>
+    <tbody id="donor-table"></tbody>
+  </table>
+</div>
+<script>
+async function searchDonors(){
+  const group = document.getElementById('blood-group').value.trim();
+  const res = await authFetch(`/api/requests/?blood_group=${encodeURIComponent(group)}`);
+  const donors = await res.json();
+  const tbody = document.getElementById('donor-table'); tbody.innerHTML = '';
+  donors.forEach(d=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${d.patient_name || '-'}</td><td>${d.blood_group || '-'}</td><td>${d.city || '-'}</td><td>${d.contact_phone || '-'}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+</script>
+{% endblock %}

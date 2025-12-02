@@ -1,0 +1,97 @@
+{% extends 'website/base.html' %}
+{% block title %}Blood Requests{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-4 text-center text-danger">🩸 Blood Requests</h2>
+
+  {% if requests %}
+    <div class="row g-4">
+      {% for req in requests %}
+      <div class="col-md-4" id="card-{{ req.id }}" data-request-id="{{ req.id }}">
+        <div class="card shadow-sm h-100">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title text-danger">{{ req.blood_group }} Blood Needed</h5>
+            <p><strong>Patient:</strong> {{ req.patient_name }}</p>
+            <p><strong>Hospital:</strong> {{ req.hospital }} ({{ req.city }})</p>
+            <p><strong>Units:</strong> {{ req.units_needed }}</p>
+            <p><strong>Contact:</strong> {{ req.contact_phone }}</p>
+            {% if req.message %}
+              <p><strong>Notes:</strong> {{ req.message }}</p>
+            {% endif %}
+            <p><strong>Status:</strong>
+              {% if req.status == 'Accepted' %}
+                <span class="badge bg-success">Accepted</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">Pending</span>
+              {% endif %}
+            </p>
+            <div class="mt-auto">
+              {% if user.is_authenticated and req.status == 'Pending' and req.user_id != user.id %}
+                <button class="btn btn-sm btn-outline-danger w-100"
+                        onclick="donateRequest({{ req.id }}, this)">
+                  Donate Now
+                </button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5">
+      <h5 class="text-muted">No blood requests at the moment.</h5>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const CSRF_TOKEN = window.CSRF_TOKEN;
+
+async function donateRequest(id, btn){
+  try {
+    if (btn) { btn.disabled = true; btn.innerText = 'Processing...'; }
+    const res = await fetch(`/donate/${id}/`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'X-CSRFToken': CSRF_TOKEN,
+        'Accept': 'application/json'
+      }
+    });
+
+    if (!res.ok) {
+      const text = await res.text();
+      console.error('Donate failed', res.status, text);
+      alert('Could not record donation. Try again.');
+      if (btn) { btn.disabled = false; btn.innerText = 'Donate Now'; }
+      return;
+    }
+
+    const data = await res.json();
+    if (data.status === 'ok') {
+      const card = document.getElementById('card-' + id) ||
+                   document.querySelector('[data-request-id="' + id + '"]');
+      if (card) card.remove();
+
+      // Simple toast
+      const t = document.createElement('div');
+      t.className = 'position-fixed bottom-0 end-0 m-3 p-3 bg-success text-white rounded shadow';
+      t.innerText = 'Donation recorded — thank you!';
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    } else {
+      alert('Request could not be accepted.');
+      if (btn) { btn.disabled = false; btn.innerText = 'Donate Now'; }
+    }
+  } catch (e) {
+    console.error(e);
+    alert('An error occurred. Please try again.');
+    if (btn) { btn.disabled = false; btn.innerText = 'Donate Now'; }
+  }
+}
+</script>
+{% endblock %}

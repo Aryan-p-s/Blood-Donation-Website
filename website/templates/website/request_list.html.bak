@@ -1,0 +1,104 @@
+{% extends 'website/base.html' %}
+{% block title %}Blood Requests{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <h2 class="mb-4 text-center text-danger">🩸 Blood Requests</h2>
+
+  <div id="request-cards" class="row g-4"></div>
+</div>
+
+<!-- Donate Modal -->
+
+  </div>
+</div>
+
+<script>
+const API = "/api/requests/";
+let selectedRequest = null;
+
+async function loadRequests() {
+  const res = await fetch('/api/requests/?donation_confirmed=0');
+  const data = await res.json();
+
+  const container = document.getElementById("request-cards");
+  container.innerHTML = "";
+
+  data.forEach(r => {
+    container.innerHTML += `
+      <div class="col-md-4" id="card-${r.id}">
+        <div class="card shadow-sm border-0 p-3 h-100 d-flex flex-column">
+          <h5 class="text-danger fw-bold">${r.blood_group} Blood Needed</h5>
+          <p><strong>Patient:</strong> ${r.patient_name}</p>
+          <p><strong>Hospital:</strong> ${r.hospital}</p>
+          <p><strong>City:</strong> ${r.city}</p>
+          <p><strong>Units Needed:</strong> ${r.units_needed}</p>
+          <p><strong>Contact:</strong> ${r.contact_phone}</p>
+          <p><small class="text-muted">Requested: ${new Date(r.created_at).toLocaleString()}</small></p>
+          <button class="btn btn-outline-danger mt-auto w-100" onclick='openModal(${JSON.stringify(r)})'>Donate Now</button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function openModal(request){
+  selectedRequest = request;
+  document.getElementById("modalTitle").textContent = `${request.blood_group} for ${request.patient_name}`;
+  document.getElementById("modalDetails").innerHTML = `
+    <strong>Hospital:</strong> ${request.hospital}<br>
+    <strong>City:</strong> ${request.city}<br>
+    <strong>Needed By:</strong> ${request.needed_by || 'ASAP'}<br>
+    <strong>Contact:</strong> ${request.contact_phone}
+  `;
+  document.getElementById("donateModal").style.display = "block";
+}
+
+function closeModal(){
+  document.getElementById("donateModal").style.display = "none";
+}
+
+document.addEventListener('click', function(e){
+  if(e.target && e.target.id=='contactBtn'){
+    (async ()=>{
+      if(!selectedRequest) return;
+      const phone = selectedRequest.contact_phone.replace(/\\D/g, '');
+      const message = encodeURIComponent(`Hello, I am willing to donate ${selectedRequest.blood_group} blood for ${selectedRequest.patient_name}.`);
+      try {
+        await fetch('/api/requests/?donation_confirmed=0');
+      } catch(e){
+        console.warn('Donation record failed', e);
+      }
+      window.open(`https://wa.me/${phone}?text=${message}`, "_blank");
+      closeModal();
+    })();
+  }
+});
+
+loadRequests();
+</script>
+{% endblock %}
+
+
+<script>
+document.addEventListener('click', function(e){
+  if(e.target && e.target.id=='contactBtn'){
+    (async ()=>{
+      if(!selectedRequest) return;
+
+      await fetch(`/api/requests/${selectedRequest.id}/donate/`, {method:'POST',credentials:'include'});
+
+      const card=document.getElementById(`card-${selectedRequest.id}`);
+      if(card) card.remove();
+      window.location.href=`/accept-request/${selectedRequest.id}/`;
+
+      const phone=selectedRequest.contact_phone.replace(/\D/g,'');
+      const msg=encodeURIComponent(`Hello, I am willing to donate ${selectedRequest.blood_group} blood for ${selectedRequest.patient_name}.`);
+      window.open(`https://wa.me/${phone}?text=${msg}`,'_blank');
+
+      closeModal();
+    })();
+  }
+});
+</script>

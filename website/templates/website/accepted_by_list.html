@@ -1,0 +1,50 @@
+{% extends 'website/base.html' %}
+{% block title %}Accepted By Donors{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="text-center mb-4 text-danger">✔ Your Accepted Blood Requests</h2>
+
+  {% if requests %}
+    <div class="row g-4">
+
+      {% for r in requests %}
+      <div class="col-md-4">
+        <div class="card shadow-sm border-success">
+          <div class="card-body">
+
+            <h5 class="card-title text-danger">{{ r.patient_name }}</h5>
+
+            <p><strong>Blood Group:</strong> {{ r.blood_group }}</p>
+            <p><strong>Hospital:</strong> {{ r.hospital }} ({{ r.city }})</p>
+            <p><strong>Units Needed:</strong> {{ r.units_needed }}</p>
+            <p><strong>Contact:</strong> {{ r.contact_phone }}</p>
+
+            <p><strong>Status:</strong>
+              <span class="badge bg-success">Accepted</span>
+            </p>
+
+            <hr>
+
+            <h6 class="text-success">Accepted By</h6>
+            <p>
+              <strong>Donor:</strong>
+              {{ r.accepted_by.username }}
+            </p>
+
+            {% for d in r.donations.all %}
+              <p><strong>Accepted On:</strong> {{ d.donated_at }}</p>
+            {% endfor %}
+
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+    </div>
+  {% else %}
+    <h4 class="text-center text-muted">No accepted requests yet.</h4>
+  {% endif %}
+
+</div>
+{% endblock %}
